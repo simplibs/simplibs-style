@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "simplibs-style"
-version = "0.1.0"
+version = "1.0.0"
 description = "A lightweight terminal styling and ANSI color library for Python applications."
 readme = "README.md"
 license = "MIT"
@@ -21,18 +21,19 @@ keywords = [
     "developer-tools",
 ]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Libraries :: Python Modules",
     "Topic :: Terminals",
     "Typing :: Typed",
 ]
 dependencies = [
-    "simplibs-exception>=1.1.4",
+    "simplibs-exception>=1.5.1",
 ]
 
 [[project.authors]]
@@ -62,6 +63,7 @@ source = ["simplibs.style"]
 
 [tool.coverage.report]
 show_missing = true
+fail_under = 100
 skip_empty = true
 
 [tool.setuptools.packages.find]

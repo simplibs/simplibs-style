@@ -16,8 +16,6 @@ _HOW_TO_FIX = (
     ["", "#", "#ff88", "#gg8800", "#ff8800ff", "0xff8800", "ff 88 00", "red"],
 )
 def test_raise_color_hex_invalid_error_text_is_a_value_error(subtests, value) -> None:
-    """Verify a text of the wrong shape is a ValueError with its own problem."""
-
     assert_exception_function(
         subtests,
         raise_color_hex_invalid_error,
@@ -36,8 +34,6 @@ def test_raise_color_hex_invalid_error_text_is_a_value_error(subtests, value) ->
 
 @pytest.mark.parametrize("value", [255, 0xFF8800, 1.5, None, True, b"ff8800", ["ff", "88", "00"], (255, 136, 0)])
 def test_raise_color_hex_invalid_error_other_type_is_a_type_error(subtests, value) -> None:
-    """Verify a value that is not text is a TypeError with its own problem."""
-
     assert_exception_function(
         subtests,
         raise_color_hex_invalid_error,

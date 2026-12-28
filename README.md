@@ -71,8 +71,13 @@ RED("x", use_style="no")                        # -> raises: only True, False or
 pip install simplibs-style
 ```
 
-Requires Python 3.11+. The only runtime dependency (installed automatically) is the simplibs
-`exception` library, which provides the structured error messages.
+Requires Python 3.11+. The only runtime dependency (installed automatically) is
+[`simplibs-exception`](https://pypi.org/project/simplibs-exception/), which provides the structured
+error messages.
+
+**Upgrading from 0.1.0:** `styles_enabled()` and `styles_disabled()` now raise
+`STYLE_OVERRIDE_ON_GENERATOR` when they decorate a generator. Before, such a decorator had no effect.
+Move the `with` block inside the generator, or pass `use_style` to the style calls.
 
 ---
 
@@ -290,11 +295,17 @@ a color builder does the same job with a friendlier name.
 
 ## 🪟 Terminal Notes
 
-The library writes the escape sequences; it does not configure the terminal. Where they differ, it
+The library writes the escape sequences; the only thing it configures is the Windows console (see
+below). Where terminals differ, it
 says so:
 
 * **Where the decision is made:** the default follows the **standard output**. A program that styles
   only its error stream can force styles on with `set_styles_enabled(True)` or `styles_enabled()`.
+* **Windows:** when the output is a terminal, the console is switched to read escape sequences
+  (virtual terminal processing). A console that cannot do it gets plain text.
+* **`stderr`:** only `stdout` decides whether styles are on. With `python app.py 2> log.txt` run in
+  a terminal, styled error messages keep their codes in the file; pass `use_style=False`, or
+  `use_style=sys.stderr.isatty()`, for those calls.
 * **`NO_COLOR` and `FORCE_COLOR`:** a variable counts when it exists and is not empty — its value is
   not interpreted, so `NO_COLOR=0` still means "no color". `NO_COLOR` beats `FORCE_COLOR`.
 * **True color:** `color_rgb` and `color_hex` always write the true-color sequence. A terminal without
@@ -314,23 +325,24 @@ says so:
 
 Styles raise structured [`simplibs.exception`](https://pypi.org/project/simplibs-exception/) cards
 at the moment of the mistake — never later as strange characters in the output. Every error is a
-`ParamError`, every error name starts with `STYLE_`, and each is documented next to the function
-that raises it.
+`ParamError` (the library defines no exception classes of its own), every error name starts with
+`STYLE_`, and each is documented next to the function that raises it.
 
-| Error name                        | Wraps                      | Raised when                                                   |
-|-----------------------------------|----------------------------|---------------------------------------------------------------|
-| `STYLE_NO_CODES`                  | `ValueError`               | `StyleDefiner()` got no code at all.                          |
-| `STYLE_CODE_NOT_TEXT`             | `TypeError`                | A code is neither a string nor a style (`StyleDefiner(91)`).  |
-| `STYLE_EMPTY_CODE`                | `ValueError`               | A code has no digits (`""`, `"m"`, `"\033[m"`).               |
-| `STYLE_INVALID_ANSI_FORMAT`       | `ValueError`               | An escape sequence that does not end with `m` (`"\033[2J"`).  |
-| `STYLE_INVALID_CODE`              | `ValueError`               | Anything but digits joined by single semicolons (`"9x"`).     |
-| `STYLE_USE_STYLE_NOT_BOOL`        | `TypeError`                | `use_style` is neither `None` nor a `bool`.                   |
-| `STYLE_STYLES_ENABLED_NOT_BOOL`   | `TypeError`                | `set_styles_enabled` got something other than a `bool`.       |
-| `STYLE_OVERRIDE_USED_AS_BOOL`     | `TypeError`                | `styles_enabled()` / `styles_disabled()` is used as a yes/no value (`if styles_enabled():`). |
-| `STYLE_COLOR_NOT_INT`             | `TypeError`                | A color value is not an integer (`"208"`, `208.0`, `True`).   |
-| `STYLE_COLOR_OUT_OF_RANGE`        | `ValueError`               | A color value is outside `0`–`255`.                           |
-| `STYLE_COLOR_HEX_INVALID`         | `ValueError` / `TypeError` | Not a hex color: a wrong text, or a value that is not text.   |
-| `STYLE_COLOR_BACKGROUND_NOT_BOOL` | `TypeError`                | `background` is not a `bool`.                                 |
+| Error name                        | Class        | Wraps                      | Raised when                                                   |
+|-----------------------------------|--------------|----------------------------|---------------------------------------------------------------|
+| `STYLE_NO_CODES`                  | `ParamError` | `ValueError`               | `StyleDefiner()` got no code at all.                          |
+| `STYLE_CODE_NOT_TEXT`             | `ParamError` | `TypeError`                | A code is neither a string nor a style (`StyleDefiner(91)`).  |
+| `STYLE_EMPTY_CODE`                | `ParamError` | `ValueError`               | A code has no digits (`""`, `"m"`, `"\033[m"`).               |
+| `STYLE_INVALID_ANSI_FORMAT`       | `ParamError` | `ValueError`               | An escape sequence that does not end with `m` (`"\033[2J"`).  |
+| `STYLE_INVALID_CODE`              | `ParamError` | `ValueError`               | Anything but digits joined by single semicolons (`"9x"`).     |
+| `STYLE_USE_STYLE_NOT_BOOL`        | `ParamError` | `TypeError`                | `use_style` is neither `None` nor a `bool`.                   |
+| `STYLE_STYLES_ENABLED_NOT_BOOL`   | `ParamError` | `TypeError`                | `set_styles_enabled` got something other than a `bool`.       |
+| `STYLE_OVERRIDE_ON_GENERATOR`     | `ParamError` | `TypeError`                | `styles_enabled()` / `styles_disabled()` decorates a generator or an async generator. |
+| `STYLE_OVERRIDE_USED_AS_BOOL`     | `ParamError` | `TypeError`                | `styles_enabled()` / `styles_disabled()` is used as a yes/no value (`if styles_enabled():`). |
+| `STYLE_COLOR_NOT_INT`             | `ParamError` | `TypeError`                | A color value is not an integer (`"208"`, `208.0`, `True`).   |
+| `STYLE_COLOR_OUT_OF_RANGE`        | `ParamError` | `ValueError`               | A color value is outside `0`–`255`.                           |
+| `STYLE_COLOR_HEX_INVALID`         | `ParamError` | `ValueError` / `TypeError` | Not a hex color: a wrong text, or a value that is not text.   |
+| `STYLE_COLOR_BACKGROUND_NOT_BOOL` | `ParamError` | `TypeError`                | `background` is not a `bool`.                                 |
 
 Calling a style never raises for where the output goes: a captured stream, a closed stream or a
 missing `sys.stdout` simply count as "not a terminal".

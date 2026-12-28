@@ -5,8 +5,6 @@ from simplibs.style.settings._classes.validations import raise_styles_override_u
 
 
 def test_raise_styles_override_used_as_bool_error_contract(subtests) -> None:
-    """Verify raise_styles_override_used_as_bool_error produces a well-formed ParamError card."""
-
     assert_exception_function(
         subtests,
         raise_styles_override_used_as_bool_error,

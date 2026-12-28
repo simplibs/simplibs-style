@@ -103,14 +103,22 @@ def should_enable_styles_by_default() -> bool:
     if _is_env_flag_set("NO_COLOR"):
         return False
     if _is_env_flag_set("FORCE_COLOR"):
+        if _is_stdout_terminal():
+            _enable_windows_vt_mode()
         return True
     if _is_dumb_terminal():
         return False
-    return _is_stdout_terminal()
+    return _is_stdout_terminal() and _enable_windows_vt_mode()
 ```
 
 > 💡 Nothing is cached here. The switch calls this function once at import, and
 > `reset_styles_enabled` calls it again on demand.
+
+**Windows.** For a terminal, `_enable_windows_vt_mode` switches the console to read escape
+sequences. If the output is not a console that can do it, styles stay off.
+
+**`stderr`.** Only `stdout` is asked. When `stderr` alone is redirected, use `use_style=False` (or
+`use_style=sys.stderr.isatty()`) for the calls that write there.
 
 [▲ Back to top](#-table-of-contents)
 
@@ -381,15 +389,20 @@ with styles_disabled():
 Entering the **same** manager twice (`with m: with m:`) is safe too — each entry keeps its own
 undo token and each exit undoes the latest one.
 
-**As a decorator.** `@styles_disabled()` wraps a plain function; every call of it gets a **fresh**
-manager, so threads and recursion never share one stack of tokens.
+**As a decorator.** `@styles_disabled()` wraps a plain function; the undo tokens belong to the
+current context, so threads, tasks and recursion never mix them.
 
 ```python
 @styles_disabled()
 def render_report() -> str: ...
 ```
 
-Only plain functions are wrapped. An `async def` needs a `with` block **inside** it.
+An `async def` is wrapped too: the block surrounds the awaited body. A generator or an async
+generator is refused with `STYLE_OVERRIDE_ON_GENERATOR`, because its body runs in steps; put a
+`with` block inside it instead.
+
+**Sharing one manager.** A manager holds no state of its own, so several threads or async tasks
+may use the same one.
 
 **It refuses to be a question.** Any object is truthy by default, so
 `if styles_enabled():` would always pass and quietly do the wrong thing. The manager raises instead:
@@ -407,16 +420,26 @@ if get_styles_enabled():               # the way to ask
 class StylesOverride(ContextDecorator):
     def __init__(self, value: bool) -> None:
         self._value = value
-        self._tokens: list[Token] = []
 
-    def _recreate_cm(self) -> "StylesOverride":      # a fresh manager for every decorated call
-        return StylesOverride(self._value)
+    def __call__(self, func: _Function) -> _Function:                        # the decorator
+        if isgeneratorfunction(func) or isasyncgenfunction(func):
+            raise_styles_override_on_generator_error(func)
+        if iscoroutinefunction(func):
+            @wraps(func)
+            async def wrapper(*args, **kwargs):
+                with self:
+                    return await func(*args, **kwargs)
+            return wrapper
+        return super().__call__(func)
 
     def __enter__(self) -> None:
-        self._tokens.append(STYLES_OVERRIDE.set(self._value))
+        token = STYLES_OVERRIDE.set(self._value)
+        OVERRIDE_TOKENS.set((*OVERRIDE_TOKENS.get(), token))
 
-    def __exit__(self, *exc_info) -> None:
-        STYLES_OVERRIDE.reset(self._tokens.pop())    # however the block ended
+    def __exit__(self, *exc_info: object) -> None:           # however the block ended
+        *remaining, token = OVERRIDE_TOKENS.get()
+        OVERRIDE_TOKENS.set(tuple(remaining))
+        STYLES_OVERRIDE.reset(token)
 
     def __bool__(self) -> bool:
         raise_styles_override_used_as_bool_error()
@@ -440,6 +463,7 @@ name starts with `STYLE_`.
 | Error name                      | Wraps       | Raised by                                | When                                                   |
 |---------------------------------|-------------|------------------------------------------|--------------------------------------------------------|
 | `STYLE_STYLES_ENABLED_NOT_BOOL` | `TypeError` | `set_styles_enabled`                     | `value` is not a `bool` (`1`, `"no"`, `None`).         |
+| `STYLE_OVERRIDE_ON_GENERATOR`   | `TypeError` | `styles_disabled()`, `styles_enabled()`  | The manager decorates a generator or async generator.  |
 | `STYLE_OVERRIDE_USED_AS_BOOL`   | `TypeError` | `styles_disabled()`, `styles_enabled()`  | The manager is used as a yes/no value (`if ...:`).     |
 
 [▲ Back to top](#-table-of-contents)

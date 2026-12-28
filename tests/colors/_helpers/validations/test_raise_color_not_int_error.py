@@ -7,8 +7,6 @@ from simplibs.style.colors._helpers.validations import raise_color_not_int_error
 @pytest.mark.parametrize("label", ["n", "r", "g", "b"])
 @pytest.mark.parametrize("value", ["208", 3.5, None, True, False, [208], b"208"])
 def test_raise_color_not_int_error_contract(subtests, label, value) -> None:
-    """Verify raise_color_not_int_error names the parameter and produces a well-formed ParamError card."""
-
     assert_exception_function(
         subtests,
         raise_color_not_int_error,

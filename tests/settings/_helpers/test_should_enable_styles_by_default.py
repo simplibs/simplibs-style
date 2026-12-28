@@ -65,3 +65,22 @@ def test_reads_the_environment_on_every_call(monkeypatch, clean_environment) -> 
 
     monkeypatch.delenv("NO_COLOR")
     assert should_enable_styles_by_default() is True
+
+
+@pytest.mark.parametrize("console_ready", [True, False])
+def test_a_terminal_gets_styles_only_when_the_console_is_ready(
+    monkeypatch, clean_environment, console_ready: bool,
+) -> None:
+    monkeypatch.setattr(sys, "stdout", FakeStream(True))
+    # The package exports the function under the module's name, so ask sys.modules
+    module = sys.modules[should_enable_styles_by_default.__module__]
+    monkeypatch.setattr(
+        module,
+        "_enable_windows_vt_mode",
+        lambda: console_ready,
+    )
+
+    assert should_enable_styles_by_default() is console_ready
+
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    assert should_enable_styles_by_default() is True

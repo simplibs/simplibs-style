@@ -6,8 +6,6 @@ from simplibs.style.base_class._validations import raise_use_style_not_bool_erro
 
 @pytest.mark.parametrize("value", ["no", "yes", "", 1, 0, 3.14, [], ["x"], {"a": 1}])
 def test_raise_use_style_not_bool_error_contract(subtests, value) -> None:
-    """Verify raise_use_style_not_bool_error produces a well-formed ParamError card."""
-
     assert_exception_function(
         subtests,
         raise_use_style_not_bool_error,

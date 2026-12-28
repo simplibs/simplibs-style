@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.0.0] - 2026-12-28
+
+The first production release.
+
+### 🔄 Changed
+
+* **Breaking:** `styles_enabled()` and `styles_disabled()` raise `STYLE_OVERRIDE_ON_GENERATOR` when they decorate a generator or an async generator; before, the decorator had no effect. Put the `with` block inside the generator, or pass `use_style` to the style calls
+* Windows: for a terminal, the console is switched to read escape sequences (virtual terminal processing); where that is not possible, styles stay off
+* `simplibs-exception>=1.5.1` is required (previously `>=1.1.4`)
+* Classifiers: `Production/Stable`, Python 3.14
+
+### ✨ Added
+
+* `styles_disabled()` and `styles_enabled()` work as decorators of `async def` functions
+* Error `STYLE_OVERRIDE_ON_GENERATOR`: decorating a generator or an async generator is refused
+* `__all__` in `simplibs.style.constants`, so strict type checkers accept imports from it
+
+### 🐛 Fixed
+
+* Decorating an `async def` or a generator no longer silently does nothing
+* One override manager shared by several async tasks or threads no longer raises `ValueError`
+
+### 📋 Improved
+
+* Tests mirror the source files one to one (one test file per preset), and coverage below 100 % fails the run
+* The architecture test and the documentation follow the current simplibs guide
+* Documented that only `stdout` decides whether styles are on, also for text written to `stderr`
+
+---
+
 ## [0.1.0] - 2026-10-20
 
 ### ✨ Added

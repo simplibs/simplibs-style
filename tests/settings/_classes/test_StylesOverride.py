@@ -165,14 +165,33 @@ def test_a_decorated_function_restores_the_state_after_an_exception() -> None:
     assert STYLES_OVERRIDE.get() is None
 
 
-def test_each_call_of_a_decorated_function_gets_its_own_manager() -> None:
-    manager = StylesOverride(True)
+def test_an_async_function_is_overridden_while_it_runs() -> None:
+    @StylesOverride(False)
+    async def read(extra: int = 0) -> tuple[bool | None, int]:
+        await asyncio.sleep(0)
+        return STYLES_OVERRIDE.get(), extra
 
-    recreated = manager._recreate_cm()
+    assert asyncio.run(read(extra=2)) == (False, 2)
+    assert read.__name__ == "read"
+    assert STYLES_OVERRIDE.get() is None
 
-    assert isinstance(recreated, StylesOverride)
-    assert recreated is not manager
-    assert repr(recreated) == repr(manager)
+
+def test_a_generator_is_refused() -> None:
+    def numbers():
+        yield 1
+
+    with pytest.raises(ParamError) as caught:
+        StylesOverride(False)(numbers)
+
+    assert caught.value.error_name == "STYLE_OVERRIDE_ON_GENERATOR"
+
+
+def test_an_async_generator_is_refused() -> None:
+    async def numbers():
+        yield 1
+
+    with pytest.raises(ParamError):
+        StylesOverride(True)(numbers)
 
 
 # ----------------------------------------------------------------------
@@ -215,6 +234,21 @@ def test_an_override_in_one_async_task_is_invisible_to_the_others() -> None:
         return list(await asyncio.gather(overridden(), plain()))
 
     assert asyncio.run(main()) == [False, None]
+    assert STYLES_OVERRIDE.get() is None
+
+
+def test_one_manager_can_be_shared_by_async_tasks() -> None:
+    manager = StylesOverride(False)
+
+    async def use(delay: float) -> bool | None:
+        with manager:
+            await asyncio.sleep(delay)
+            return STYLES_OVERRIDE.get()
+
+    async def main() -> list[bool | None]:
+        return list(await asyncio.gather(use(0.01), use(0.02)))
+
+    assert asyncio.run(main()) == [False, False]
     assert STYLES_OVERRIDE.get() is None
 
 

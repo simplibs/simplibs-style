@@ -97,7 +97,7 @@ color_256(True)                       # -> raises: a bool is not a number here
 
 **Under the hood:**
 ```python
-def color_256(n, *, background=False):
+def color_256(n: int, *, background: bool = False) -> StyleDefiner:
     require_color_value(n, "n")                     # an int from 0 to 255, or raises
     introducer = choose_color_introducer(background)  # "38" for text, "48" for background
 
@@ -147,7 +147,7 @@ which of `r`, `g` or `b` is wrong and shows its value — not "one of three is w
 
 **Under the hood:**
 ```python
-def color_rgb(r, g, b, *, background=False):
+def color_rgb(r: int, g: int, b: int, *, background: bool = False) -> StyleDefiner:
     for value, label in ((r, "r"), (g, "g"), (b, "b")):
         require_color_value(value, label)
 
@@ -157,7 +157,7 @@ def color_rgb(r, g, b, *, background=False):
 
 **Under the hood** *(`require_color_value` — one check behind every number)*:
 ```python
-def require_color_value(value, label):
+def require_color_value(value: Any, label: str) -> None:
     # True and False are ints in Python, but not colors
     if not isinstance(value, int) or isinstance(value, bool):
         raise_color_not_int_error(label, value)
@@ -228,7 +228,7 @@ refused: a color read line by line from a file should be `.strip()`-ed by the co
 
 **Under the hood:**
 ```python
-def color_hex(value, *, background=False):
+def color_hex(value: str, *, background: bool = False) -> StyleDefiner:
     channels = parse_hex_color(value)            # (r, g, b) or None — never raises
     if channels is None:
         raise_color_hex_invalid_error(value)
@@ -240,7 +240,7 @@ def color_hex(value, *, background=False):
 ```python
 HEX_COLOR_PATTERN = re.compile(r"#?([0-9a-fA-F]{6}|[0-9a-fA-F]{3})")
 
-def parse_hex_color(value):
+def parse_hex_color(value: Any) -> tuple[int, int, int] | None:
     if not isinstance(value, str):
         return None
 
@@ -280,7 +280,7 @@ the same way `use_style` is in [`StyleDefiner`](README_STYLE_CLASS.md#__call__).
 
 **Under the hood:**
 ```python
-def choose_color_introducer(background):
+def choose_color_introducer(background: bool) -> str:
     if not isinstance(background, bool):
         raise_color_background_not_bool_error(background)
 

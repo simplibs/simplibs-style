@@ -6,8 +6,6 @@ from simplibs.style.colors._helpers.validations import raise_color_background_no
 
 @pytest.mark.parametrize("value", ["no", "yes", "", 1, 0, None, 3.14, [], {"a": 1}])
 def test_raise_color_background_not_bool_error_contract(subtests, value) -> None:
-    """Verify raise_color_background_not_bool_error produces a well-formed ParamError card."""
-
     assert_exception_function(
         subtests,
         raise_color_background_not_bool_error,

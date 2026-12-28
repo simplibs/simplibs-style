@@ -5,6 +5,9 @@ from ._classes import StylesOverride
 def styles_enabled() -> StylesOverride:
     """Enable styling for the duration of a `with` block or a decorated function.
 
+    As a decorator it works on plain and `async def` functions; a generator
+    is refused with `ParamError`.
+
     Forces styles on even when the output is not a terminal or `NO_COLOR`
     is set. The change holds for the current thread or async task only, and
     the previous state is restored when the block ends, even after an

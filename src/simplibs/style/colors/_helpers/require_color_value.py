@@ -1,5 +1,5 @@
 from typing import Any
-# Outers
+# Inners
 from .validations import raise_color_not_int_error, raise_color_out_of_range_error
 
 

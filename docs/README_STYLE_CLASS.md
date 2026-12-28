@@ -108,7 +108,7 @@ shows up as strange characters on the screen, far from the line that caused it.
 
 **Under the hood** *(the constructor)*:
 ```python
-def __init__(self, *codes):
+def __init__(self, *codes: 'str | StyleDefiner') -> None:
     if not codes:
         raise_no_codes_error()
 
@@ -125,7 +125,7 @@ def __init__(self, *codes):
 
 **Under the hood** *(`normalize_code` — one code, one shape)*:
 ```python
-def normalize_code(code):
+def normalize_code(code: Any) -> str:
     if not isinstance(code, str):
         raise_code_not_text_error(code)
 
@@ -261,7 +261,7 @@ out plain.
 
 **Under the hood** *(`__call__`)*:
 ```python
-def __call__(self, text, *, use_style=None):
+def __call__(self, text: Any, *, use_style: bool | None = None) -> str:
     if use_style is None:
         enabled = get_styles_enabled()
     elif isinstance(use_style, bool):
@@ -275,7 +275,7 @@ def __call__(self, text, *, use_style=None):
 
 **Under the hood** *(`apply_style`)*:
 ```python
-def apply_style(sequence, text):
+def apply_style(sequence: str, text: str) -> str:
     if not text:
         return text                                   # an empty text stays empty
 
@@ -330,12 +330,12 @@ terminal lets the later one win: `RED + BLUE` is blue.
 
 **Under the hood:**
 ```python
-def __add__(self, other):
+def __add__(self, other: Any) -> 'StyleDefiner':
     if not isinstance(other, StyleDefiner):
         return NotImplemented
     return StyleDefiner(self, other)          # the constructor joins the bare codes
 
-def __radd__(self, other):
+def __radd__(self, other: Any) -> 'StyleDefiner':
     if type(other) is int and other == 0:     # only the start value of sum(); a bool is not an int here
         return self
     return NotImplemented
@@ -372,12 +372,12 @@ levels = {ERROR: "red", INFO: "blue"}          # styles as dictionary keys
 
 **Under the hood:**
 ```python
-def __eq__(self, other):
+def __eq__(self, other: object) -> bool:
     if not isinstance(other, StyleDefiner):
         return NotImplemented
     return self._sequence == other._sequence
 
-def __hash__(self):
+def __hash__(self) -> int:
     return hash(self._sequence)
 ```
 
@@ -400,7 +400,7 @@ repr(RED + BOLD)           # -> "StyleDefiner('31', '1')"
 
 **Under the hood:**
 ```python
-def __repr__(self):
+def __repr__(self) -> str:
     return f"StyleDefiner({', '.join(repr(code) for code in self._codes)})"
 ```
 

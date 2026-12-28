@@ -6,8 +6,6 @@ from simplibs.style.base_class._helpers.validations import raise_empty_code_erro
 
 @pytest.mark.parametrize("code", ["", " ", "   ", "\t", "m", "\033[m"])
 def test_raise_empty_code_error_contract(subtests, code) -> None:
-    """Verify raise_empty_code_error produces a well-formed ParamError card."""
-
     assert_exception_function(
         subtests,
         raise_empty_code_error,

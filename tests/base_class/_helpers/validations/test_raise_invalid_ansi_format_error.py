@@ -6,8 +6,6 @@ from simplibs.style.base_class._helpers.validations import raise_invalid_ansi_fo
 
 @pytest.mark.parametrize("code", ["\033[2J", "\033[10;5H", "\033[91", "\033[", "\033[K"])
 def test_raise_invalid_ansi_format_error_contract(subtests, code) -> None:
-    """Verify raise_invalid_ansi_format_error produces a well-formed ParamError card."""
-
     assert_exception_function(
         subtests,
         raise_invalid_ansi_format_error,

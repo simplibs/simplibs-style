@@ -1,5 +1,8 @@
+import sys
+
 import pytest
 # Outers
+from simplibs.style.settings._helpers import should_enable_styles_by_default
 from simplibs.style.settings._constants import GLOBAL_STYLES_SWITCH
 
 
@@ -29,3 +32,20 @@ def clean_environment(monkeypatch):
 
     for name in ENVIRONMENT_NAMES:
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def no_real_console_setup(monkeypatch):
+    """Keep tests that fake a terminal away from the real Windows console.
+
+    The helper itself is tested through its own import, which this does not
+    replace.
+    """
+
+    # The package exports the function under the module's name, so ask sys.modules
+    module = sys.modules[should_enable_styles_by_default.__module__]
+    monkeypatch.setattr(
+        module,
+        "_enable_windows_vt_mode",
+        lambda: True,
+    )

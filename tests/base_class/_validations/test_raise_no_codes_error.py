@@ -5,8 +5,6 @@ from simplibs.style.base_class._validations import raise_no_codes_error
 
 
 def test_raise_no_codes_error_contract(subtests) -> None:
-    """Verify raise_no_codes_error produces a well-formed ParamError card."""
-
     assert_exception_function(
         subtests,
         raise_no_codes_error,

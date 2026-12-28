@@ -6,8 +6,6 @@ from simplibs.style.base_class._helpers.validations import raise_code_not_text_e
 
 @pytest.mark.parametrize("code", [91, 3.14, None, True, ["91"], b"91", {"a": 1}])
 def test_raise_code_not_text_error_contract(subtests, code) -> None:
-    """Verify raise_code_not_text_error produces a well-formed ParamError card."""
-
     assert_exception_function(
         subtests,
         raise_code_not_text_error,

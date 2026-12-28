@@ -165,6 +165,17 @@ function: `print(RED("text"))`.
 | `bright_background_colors` | The eight bright backgrounds (`BG_BRIGHT_RED`...).         |
 | `levels`                   | `DEBUG`, `INFO`, `SUCCESS`, `WARNING`, `ERROR`, `CRITICAL`. |
 
+## Internal Components Registry
+
+| Component                  | Type    | Description                              |
+| :------------------------- | :------ | :--------------------------------------- |
+| `attributes`               | Package | The eight text attribute presets.        |
+| `standard_colors`          | Package | Standard text colors, plain and bold.    |
+| `bright_colors`            | Package | Bright text colors, plain and bold.      |
+| `background_colors`        | Package | Standard background colors.              |
+| `bright_background_colors` | Package | Bright background colors.                |
+| `levels`                   | Package | Styles named after log levels.           |
+
 ## Layering
 `attributes` is the leaf. `standard_colors` and `bright_colors` build their
 bold variants from it, `background_colors` stands alone, and `levels` builds

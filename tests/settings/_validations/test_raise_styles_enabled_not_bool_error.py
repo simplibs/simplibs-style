@@ -16,7 +16,6 @@ _HOW_TO_FIX = (
     ["yes", "no", "", 0, 1, None, [], {}, object()],
 )
 def test_raise_styles_enabled_not_bool_error(subtests, value) -> None:
-    """Verify a non-bool value raises ParamError wrapping TypeError."""
     assert_exception_function(
         subtests,
         raise_styles_enabled_not_bool_error,

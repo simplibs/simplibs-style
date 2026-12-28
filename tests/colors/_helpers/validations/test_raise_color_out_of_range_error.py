@@ -7,8 +7,6 @@ from simplibs.style.colors._helpers.validations import raise_color_out_of_range_
 @pytest.mark.parametrize("label", ["n", "r", "g", "b"])
 @pytest.mark.parametrize("value", [-1, -255, 256, 300, 10 ** 6])
 def test_raise_color_out_of_range_error_contract(subtests, label, value) -> None:
-    """Verify raise_color_out_of_range_error names the parameter and produces a well-formed ParamError card."""
-
     assert_exception_function(
         subtests,
         raise_color_out_of_range_error,

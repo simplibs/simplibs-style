@@ -6,8 +6,6 @@ from simplibs.style.base_class._helpers.validations import raise_invalid_code_er
 
 @pytest.mark.parametrize("code", ["9 1", "91;", ";91", "9;;1", "abc", "-5", "+1", "91m", "9.1", "38;5;"])
 def test_raise_invalid_code_error_contract(subtests, code) -> None:
-    """Verify raise_invalid_code_error produces a well-formed ParamError card."""
-
     assert_exception_function(
         subtests,
         raise_invalid_code_error,
